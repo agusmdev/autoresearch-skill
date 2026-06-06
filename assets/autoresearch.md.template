@@ -1,0 +1,29 @@
+# Autoresearch: <GOAL>
+
+## Objective
+<Specific description of what we're optimizing and the exact workload being measured.
+e.g. "Reduce wall-clock time of the unit test suite (pnpm test) without changing test coverage.">
+
+## Metrics
+- **Primary**: <name> (<unit>, lower|higher is better) — the optimization target
+- **Secondary**: <name>, <name>, ... — tradeoff monitors (watched, rarely decisive)
+
+## How to Run
+`bash scripts/ar_run.sh` (runs ./autoresearch.sh). The benchmark prints `METRIC name=value` lines.
+
+## Files in Scope
+<Every file the loop may modify, each with a one-line note on what it does.>
+
+## Off Limits
+<Files/areas that must NOT be touched — public APIs, generated files, test assertions, etc.>
+
+## Constraints
+<Hard rules: tests must pass (see autoresearch.checks.sh), no new dependencies,
+behavior must be identical, etc.>
+
+## What's Been Tried
+<Living section — update as experiments accumulate. Record key wins, dead ends, and
+architectural insights so a fresh agent (or you, post-compaction) doesn't repeat
+failed approaches. This is more valuable than the raw run log because it's curated.>
+
+- (baseline) <metric value>

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# autoresearch.sh — the benchmark. Runs the workload and prints structured metrics.
+#
+# Contract:
+#   - Print one `METRIC name=value` line per metric. The PRIMARY name must match
+#     what you passed to ar_log.py --init --metric-name. value must be a number.
+#   - Keep it FAST: every second here is multiplied by hundreds of iterations.
+#   - Fail loudly (non-zero exit) on broken builds so the run is logged as a crash.
+#
+# For fast, noisy benchmarks (<5s): run the workload a few times and report the
+# MEDIAN. Stable data points make the confidence score meaningful from the start.
+# Slow workloads (ML training, big builds): a single run is fine.
+#
+# Emit extra signal you'll actually use next iteration: phase timings, error
+# counts, cache hit rates — whatever helps you localize the next win. You can
+# edit this script mid-loop as you learn what matters.
+
+set -euo pipefail
+
+# --- pre-check (cheap, fails fast on obvious breakage) -----------------------
+# e.g. a syntax/type check that runs in <1s
+# python -c "import ast,sys; ast.parse(open('mymodule.py').read())"
+
+# --- run the workload and capture the primary metric -------------------------
+# Example: time a command and report milliseconds (median of 3).
+run_once() {
+  local start end
+  start=$(date +%s.%N)
+  # >>> replace this line with the actual workload <<<
+  : # e.g.  pnpm test --run >/dev/null 2>&1
+  end=$(date +%s.%N)
+  awk -v a="$start" -v b="$end" 'BEGIN{printf "%.1f", (b-a)*1000}'
+}
+
+m1=$(run_once); m2=$(run_once); m3=$(run_once)
+median=$(printf '%s\n%s\n%s\n' "$m1" "$m2" "$m3" | sort -n | sed -n '2p')
+
+echo "METRIC total_ms=$median"
+# echo "METRIC alloc_kb=$(...)"   # secondary metrics, optional
